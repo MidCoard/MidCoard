@@ -1,7 +1,7 @@
-## Hi there 👋
+# MidCoard
 
-🔭 I'm MidCoard, currently studying at UESTC.
+I'm a student at UESTC focused on AI agents, software engineering, and developer tools. I enjoy building systems that connect language models with real workflows.
 
-👯 I’m focused on AI agents, software engineering, and developer tools. I enjoy building systems that connect language models with real workflows, tools, memory, and user-facing products.
+[focess@focess.top](mailto:focess@focess.top)
 
-📫 How to reach me: focess@focess.top
+![GitHub contribution calendar for the past six months](./github-metrics.svg)
