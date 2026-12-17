@@ -27,3 +27,9 @@ jobs:
           config_display: large
           config_timezone: Asia/Shanghai
           config_animations: no
+
+          # The generator can report zero even when public releases exist.
+          extras_js: |
+            for (const field of document.querySelectorAll(".field")) {
+              if (/^0 Releases?$/i.test(field.textContent.trim())) field.remove()
+            }
