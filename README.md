@@ -4,4 +4,4 @@ I'm a student at UESTC focused on AI agents, software engineering, and developer
 
 [focess@focess.top](mailto:focess@focess.top)
 
-![GitHub contribution calendar for the past six months](./github-metrics.svg)
+![GitHub activity and repository statistics](./github-metrics.svg)
