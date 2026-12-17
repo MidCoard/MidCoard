@@ -15,6 +15,33 @@ jobs:
       contents: write
 
     steps:
+      - name: Read public repository totals
+        id: repository_totals
+        env:
+          GH_TOKEN: ${{ secrets.METRICS_TOKEN }}
+        shell: bash
+        run: |
+          stats=$(gh api graphql --paginate --slurp -f query='
+            query($endCursor: String) {
+              user(login: "MidCoard") {
+                repositories(first: 50, after: $endCursor, ownerAffiliations: [OWNER], privacy: PUBLIC, isFork: false) {
+                  pageInfo { hasNextPage endCursor }
+                  nodes { stargazerCount forkCount watchers { totalCount } licenseInfo { spdxId } }
+                }
+              }
+            }' | jq -ce '
+              if any(.[]; .errors or (.data.user.repositories.nodes == null)) then
+                error("Could not read public repository totals")
+              else
+                [.[].data.user.repositories.nodes[]] | {
+                  stars: (map(.stargazerCount) | add // 0),
+                  forks: (map(.forkCount) | add // 0),
+                  watchers: (map(.watchers.totalCount) | add // 0),
+                  licensed: (map(select(.licenseInfo != null)) | length)
+                }
+              end')
+          printf 'stats=%s\n' "$stats" >> "$GITHUB_OUTPUT"
+
       - uses: lowlighter/metrics@latest
         with:
           token: ${{ secrets.METRICS_TOKEN }}
@@ -28,8 +55,25 @@ jobs:
           config_timezone: Asia/Shanghai
           config_animations: no
 
-          # The generator can report zero even when public releases exist.
+          # Keep the classic layout and replace unreliable repository aggregates.
           extras_js: |
+            const stats = ${{ steps.repository_totals.outputs.stats }}
+            const labels = [
+              [/^[\d,]+ Stargazers?$/i, stats.stars + " stars on public repos"],
+              [/^[\d,]+ Forkers?$/i, stats.forks + " forks of public repos"],
+              [/^[\d,]+ Watchers?$/i, stats.watchers + " watchers of public repos"],
+              [/^(No license preference|Prefers .+ license)$/i, stats.licensed + " public repos with a detected license"],
+            ]
             for (const field of document.querySelectorAll(".field")) {
-              if (/^0 Releases?$/i.test(field.textContent.trim())) field.remove()
+              const text = field.textContent.trim()
+              if (/^0 Releases?$/i.test(text)) {
+                field.remove()
+                continue
+              }
+              const label = labels.find(([pattern]) => pattern.test(text))
+              if (label) {
+                const icon = field.querySelector("svg")
+                if (icon) field.replaceChildren(icon, " " + label[1])
+                else field.textContent = label[1]
+              }
             }
