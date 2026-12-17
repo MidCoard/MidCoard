@@ -1,6 +1,6 @@
 # MidCoard
 
-I'm a student at UESTC focused on AI agents, software engineering, and developer tools. I enjoy building systems that connect language models with real workflows.
+I'm a student at UESTC. I build AI agents and developer tools that bring language models into everyday engineering workflows.
 
 [focess@focess.top](mailto:focess@focess.top)
 
