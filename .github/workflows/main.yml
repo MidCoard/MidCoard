@@ -20,6 +20,7 @@ jobs:
           token: ${{ secrets.METRICS_TOKEN }}
           user: MidCoard
           filename: github-metrics.svg
+          committer_branch: ${{ github.ref_name }}
 
           template: classic
           base: ""
